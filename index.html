@@ -2074,6 +2074,38 @@
       height: 20px
     }
 
+    /* رابط احتياطي بجانب زر الإغلاق: يفتح المقطع في يوتيوب */
+    .reel-yt {
+      position: absolute;
+      z-index: 210;
+      height: 44px;
+      padding-inline: 14px 18px;
+      border-radius: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-size: var(--text-sm);
+      color: var(--tan);
+      border: 1px solid rgba(241, 230, 210, .35);
+      background: rgba(26, 18, 11, .55);
+      white-space: nowrap;
+      transition: background .2s, color .2s;
+      animation: reel-x-in .4s .35s both var(--ease-out)
+    }
+
+    .reel-yt:hover,
+    .reel-yt:focus-visible {
+      background: rgba(241, 230, 210, .94);
+      color: var(--espresso)
+    }
+
+    .reel-yt svg {
+      width: 14px;
+      height: 14px;
+      flex: none
+    }
+
     @keyframes reel-x-in {
       from {
         opacity: 0
@@ -3984,7 +4016,8 @@
             return;
           }
           stopPlaying();
-          let src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1';
+          // نطاق youtube.com (لا nocookie) حتى يعرف يوتيوب الزائر المسجّل ولا يطلب منه تأكيد أنه ليس روبوتًا
+          let src = 'https://www.youtube.com/embed/' + id + '?rel=0&modestbranding=1&playsinline=1&autoplay=1';
           if (location.protocol.indexOf('http') === 0) src += '&origin=' + encodeURIComponent(location.origin);
           frame = document.createElement('iframe');
           frame.src = src;
@@ -4044,6 +4077,17 @@
           x.style[isRTL() ? 'left' : 'right'] = 'calc(50% - ' + (w / 2).toFixed(0) + 'px)';
           x.addEventListener('click', e => { e.stopPropagation(); stopPlaying(); });
           el.appendChild(x);
+          // بديل إن طلب يوتيوب تسجيل الدخول داخل الموقع: فتح المقطع نفسه في يوتيوب
+          const yt = document.createElement('a');
+          yt.className = 'reel-yt';
+          yt.href = 'https://www.youtube.com/watch?v=' + c.getAttribute('data-video-id');
+          yt.target = '_blank';
+          yt.rel = 'noopener';
+          yt.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span>' + (isRTL() ? 'شاهد على يوتيوب' : 'Watch on YouTube') + '</span>';
+          yt.style.top = x.style.top;
+          yt.style[isRTL() ? 'left' : 'right'] = 'calc(50% - ' + (w / 2).toFixed(0) + 'px + 54px)';
+          yt.addEventListener('click', e => { e.stopPropagation(); stopPlaying(); });
+          el.appendChild(yt);
           window.scrollTo({ top: centerY(finalTop, finalH), behavior: reduced ? 'auto' : 'smooth' });
           // تصحيح بعد انتهاء الحركة (إن تغيّر ما فوقه، مثل إغلاق مقطع آخر)
           const fix = () => {
@@ -4063,7 +4107,7 @@
           });
           stage.style.height = '';
           stage.style.marginBlock = '';
-          el.querySelectorAll('.reel-x').forEach(b => b.remove());
+          el.querySelectorAll('.reel-x, .reel-yt').forEach(b => b.remove());
         }
 
         api.stop = function () {
